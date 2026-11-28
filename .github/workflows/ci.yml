@@ -37,7 +37,7 @@ jobs:
 
       - name: Scan image with Trivy
         run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.0 image --severity HIGH,CRITICAL --exit-code 0 --no-progress ghcr.io/aniketdevops11-hub/myapp:${{ github.sha }}
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.0 image --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed --no-progress ghcr.io/aniketdevops11-hub/myapp:${{ github.sha }}
 
       - name: Push image
         run: docker push --all-tags ghcr.io/aniketdevops11-hub/myapp
