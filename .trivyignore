@@ -1,0 +1,4 @@
+# False positive: setuptools 70.3.0 is only listed in pip's vendored SBOM
+# (pip/_vendor/bom.cdx.json). No installed setuptools exists in the image;
+# it is removed with pip uninstall in the Dockerfile.
+CVE-2025-47273
