@@ -13,7 +13,7 @@ permissions:
   packages: write
 
 jobs:
-  build-and-deploy:
+  build-scan-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,14 +25,22 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push image
+      - name: Build image (not pushed yet)
         uses: docker/build-push-action@v6
         with:
           context: .
-          push: true
+          load: true
+          push: false
           tags: |
             ghcr.io/aniketdevops11-hub/myapp:latest
             ghcr.io/aniketdevops11-hub/myapp:${{ github.sha }}
+
+      - name: Scan image with Trivy
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.0 image --severity HIGH,CRITICAL --exit-code 0 --no-progress ghcr.io/aniketdevops11-hub/myapp:${{ github.sha }}
+
+      - name: Push image
+        run: docker push --all-tags ghcr.io/aniketdevops11-hub/myapp
 
       - name: Update image tag in deployment.yaml
         run: |
