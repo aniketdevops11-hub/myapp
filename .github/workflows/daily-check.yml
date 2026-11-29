@@ -1,0 +1,30 @@
+name: Daily Report
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    env:
+      TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+      URL: ${{ secrets.RENDER_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Trivy scan of latest image
+        id: scan
+        continue-on-error: true
+        run: |
+          docker run --rm -v ${{ github.workspace }}/.trivyignore:/.trivyignore aquasec/trivy:0.57.0 image --ignorefile /.trivyignore --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress ghcr.io/aniketdevops11-hub/myapp:latest
+
+      - name: App health check
+        id: ping
+        continue-on-error: true
+        run: curl -fsS --max-time 120 --retry 2 --retry-delay 20 "$URL"
+
+      - name: Telegram daily report
+        run: |
+          curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" -d chat_id="${TG_CHAT}" --data-urlencode text="📋 Daily report | Security scan: ${{ steps.scan.outcome }} | App on Render: ${{ steps.ping.outcome }} | https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
