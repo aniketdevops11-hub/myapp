@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: myapp
-        image: ghcr.io/aniketdevops11-hub/myapp:ef3b85d2fae3d98b7e593d03043e202a2100ddea
+        image: ghcr.io/aniketdevops11-hub/myapp:b721ee32a921bbccc415b5c16127dea84f02a7ed
         imagePullPolicy: Always
         ports:
         - containerPort: 5000
